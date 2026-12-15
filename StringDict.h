@@ -33,8 +33,8 @@ namespace SA
     private:
       struct Entry
       {
-        int32_t m_keyHash;
-        int32_t m_valueIndex;
+        int32_t m_keyHash = 0;
+        int32_t m_valueIndex = 0;
       };
 
       std::vector<Entry> m_keys;

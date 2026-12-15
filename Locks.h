@@ -1,3 +1,4 @@
+#pragma once
 #include "freertos/FreeRTOS.h"
 #include "freertos/portmacro.h"
 #include "freertos/semphr.h"
@@ -43,7 +44,7 @@ namespace SA
       }
 
     private:
-      SemaphoreHandle_t m_mutex;
+      SemaphoreHandle_t m_mutex = nullptr;
   };
 }
 

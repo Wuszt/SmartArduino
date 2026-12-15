@@ -31,7 +31,7 @@ namespace SA
   private:
     struct Entry
     {
-      IUpdatable* m_updatable;
+      IUpdatable* m_updatable = nullptr;
       unsigned long m_nextUpdateTimestamp = 0u;
     };
 

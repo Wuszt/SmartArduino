@@ -54,16 +54,32 @@ void setup()
 
 void loop() 
 {
+  auto& smartThings = SA::SmartThingsManager::Get();
+  smartThings.ProcessEvents();
   SA::UpdateManager::Get().Update();
-  SA::SmartThingsManager::Get().PostUpdate();
+  smartThings.ProcessEvents();
+  smartThings.PostUpdate();
   SA::LaMetricManager::Get().PostUpdate();
   //Serial.printf("Remaining memory=%u, Largest memory block=%u\n", ESP.getFreeHeap(), heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
   const unsigned long nextUpdateTimestamp = SA::UpdateManager::Get().GetNextUpdateTimestamp();
-  if (nextUpdateTimestamp > millis())
+  const unsigned long now = millis();
+  if (nextUpdateTimestamp > now)
   {
-    const unsigned long delayDuration =  nextUpdateTimestamp - millis();
+    const unsigned long delayDuration = nextUpdateTimestamp - now;
     Serial.printf("Sleeping for %fs...\n", delayDuration / 1000.0f);
-    delay(delayDuration);
+    while (millis() < nextUpdateTimestamp)
+    {
+      smartThings.ProcessEvents();
+      smartThings.PostUpdate();
+      const unsigned long current = millis();
+      if (current >= nextUpdateTimestamp)
+      {
+        break;
+      }
+
+      const unsigned long remaining = nextUpdateTimestamp - current;
+      delay(remaining < 1000 ? remaining : 1000);
+    }
   }
   else
   {

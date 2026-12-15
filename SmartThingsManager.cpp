@@ -1,4 +1,5 @@
 #include "SmartThingsManager.h"
+#include "SmartThingsStream.h"
 #include "Config.h"
 #include <Preferences.h>
 #include <HTTPClient.h>
@@ -9,6 +10,9 @@ namespace SA
 {
   String GetOrCreateToken(NetworkClientSecure& client)
   {
+    static SA::Mutex tokenMutex;
+    SCOPE_LOCK(tokenMutex);
+
     const char* tokenKey = "token";
     const char* refreshTokenKey = "refreshToken";
     const char* expirationTimeKey = "expirationTime";
@@ -50,6 +54,7 @@ namespace SA
       if (httpCode != HTTP_CODE_OK)
       {
         Serial.printf("[%hs] POST failed, error: %d | %s | %s\n", __FUNCTION__, httpCode, https.errorToString(httpCode).c_str(), https.getString().c_str());
+        return "";
       }
 
       const String result = https.getString();
@@ -57,12 +62,10 @@ namespace SA
       const StringDict dict(result.c_str(), "/root/");
       const auto newToken = dict.GetValue<const char*>("access_token");
       ASSERT(newToken);
-      Serial.printf("NewToken: %s\n", *newToken);
       prefs.putString(tokenKey, *newToken);
 
       const auto newRefreshToken = dict.GetValue<const char*>("refresh_token");
       ASSERT(newRefreshToken);
-      Serial.printf("NewRefreshToken: %s\n", *newRefreshToken);
       prefs.putString(refreshTokenKey, *newRefreshToken);
 
       {
@@ -83,6 +86,33 @@ namespace SA
     }
 
     return prefs.getString(tokenKey, "");
+  }
+
+  SmartThingsManager::SmartThingsManager() = default;
+
+  SmartThingsManager::~SmartThingsManager() = default;
+
+  SmartThingsManager::ListenerHandle SmartThingsManager::RegisterValueChangedRaw(Internal::EventTarget target, Internal::EventRouter::Callback callback)
+  {
+    if (!m_stream)
+    {
+      m_stream = std::make_unique<Internal::SmartThingsStream>(GetOrCreateToken);
+    }
+
+    return m_stream->GetRouter().Register(std::move(target), std::move(callback));
+  }
+
+  bool SmartThingsManager::UnregisterValueChanged(ListenerHandle handle)
+  {
+    return m_stream && m_stream->GetRouter().Unregister(handle);
+  }
+
+  void SmartThingsManager::ProcessEvents()
+  {
+    if (m_stream)
+    {
+      m_stream->ProcessEvents();
+    }
   }
 
   SmartThingsManager::Cache& SmartThingsManager::GetCache()
