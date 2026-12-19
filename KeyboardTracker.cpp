@@ -6,8 +6,10 @@
 namespace SA
 {
   KeyboardTracker::KeyboardTracker(SABleKeyboard& keyboard)
-    : m_keyboard(keyboard)
-  {}
+    : IUpdatable(Bucket::Update)
+    , m_keyboard(keyboard)
+  {
+  }
 
   void KeyboardTracker::Update()
   {

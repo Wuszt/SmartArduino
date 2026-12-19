@@ -8,6 +8,7 @@
 namespace SA
 {
   LaMetricRoomTemperatureProvider::LaMetricRoomTemperatureProvider()
+    : IUpdatable(Bucket::Update)
   {
     m_requestHandle = std::make_unique<LaMetricFrameRequestHandle>(LaMetricManager::Get().AddFrame({"---", 0}));
   }

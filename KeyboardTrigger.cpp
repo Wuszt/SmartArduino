@@ -20,9 +20,11 @@ namespace SA
   }
 
   KeyboardTrigger::KeyboardTrigger(SABleKeyboard& keyboard, const char* triggeringDeviceID)
-    : m_keyboard(keyboard)
+    : IUpdatable(Bucket::Update)
+    , m_keyboard(keyboard)
     , m_triggeringDeviceID(triggeringDeviceID)
-  {}
+  {
+  }
 
   void KeyboardTrigger::Update()
   {

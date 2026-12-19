@@ -8,7 +8,11 @@
 
 namespace SA
 {
-  Printer3DProvider::Printer3DProvider() = default;
+  Printer3DProvider::Printer3DProvider()
+    : IUpdatable(Bucket::Update)
+  {
+  }
+
   Printer3DProvider::~Printer3DProvider() = default;
 
   void Printer3DProvider::Update()

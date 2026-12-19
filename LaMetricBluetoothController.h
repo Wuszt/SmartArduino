@@ -9,6 +9,11 @@ namespace SA
   class LaMetricBluetoothController : public IUpdatable
   {
   public:
+    LaMetricBluetoothController()
+      : IUpdatable(Bucket::Update)
+    {
+    }
+
     virtual void Update() override;
     virtual unsigned long GetInterval() const override
       {

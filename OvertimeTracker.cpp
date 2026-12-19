@@ -10,7 +10,8 @@
 namespace SA
 {
   OvertimeTracker::OvertimeTracker(RequestsServer& server)
-    : m_server(server)
+    : IUpdatable(Bucket::Update)
+    , m_server(server)
   {
     m_serverRequestHandle = std::make_unique<RequestsServerListenerHandle>(server.RegisterListener("OvertimeTracker", [&](const char* payload)
     {

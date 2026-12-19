@@ -5,8 +5,12 @@
 
 namespace SA
 {
-    HumidityPlantAlerter::HumidityPlantAlerter() = default;
-    HumidityPlantAlerter::~HumidityPlantAlerter() = default;
+  HumidityPlantAlerter::HumidityPlantAlerter()
+    : IUpdatable(Bucket::Update)
+  {
+  }
+
+  HumidityPlantAlerter::~HumidityPlantAlerter() = default;
 
   void HumidityPlantAlerter::Update()
   {

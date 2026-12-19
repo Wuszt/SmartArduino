@@ -9,6 +9,11 @@ namespace SA
   class TVModeDetector : public IUpdatable
   {
     public:
+      TVModeDetector()
+        : IUpdatable(Bucket::Update)
+      {
+      }
+
       void Update() override;
       virtual unsigned long GetInterval() const override
       {

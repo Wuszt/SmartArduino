@@ -37,7 +37,11 @@ namespace SA
     }
   }
 
-  LaMetricAirQualityProvider::LaMetricAirQualityProvider() = default;
+  LaMetricAirQualityProvider::LaMetricAirQualityProvider()
+    : IUpdatable(Bucket::Update)
+  {
+  }
+
   LaMetricAirQualityProvider::~LaMetricAirQualityProvider() = default;
 
   void LaMetricAirQualityProvider::Update()

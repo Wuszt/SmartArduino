@@ -5,8 +5,12 @@
 
 namespace SA
 {
-    CO2Alerter::CO2Alerter() = default;
-    CO2Alerter::~CO2Alerter() = default;
+  CO2Alerter::CO2Alerter()
+    : IUpdatable(Bucket::Update)
+  {
+  }
+
+  CO2Alerter::~CO2Alerter() = default;
 
   void CO2Alerter::Update()
   {

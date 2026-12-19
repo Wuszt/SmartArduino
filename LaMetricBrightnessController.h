@@ -6,6 +6,11 @@ namespace SA
   class LaMetricBrightnessController : public IUpdatable
   {
   public:
+    LaMetricBrightnessController()
+      : IUpdatable(Bucket::Update)
+    {
+    }
+
     virtual void Update() override;
     virtual unsigned long GetInterval() const override
     {
