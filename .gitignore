@@ -30,4 +30,12 @@
 *.exe
 *.out
 *.app
-Config.cpp
+/Config.cpp
+
+# Local host-test and firmware builds
+/build/
+
+# Visual Studio machine-local files
+/.vs/
+*.vcxproj.user
+/visual-studio.local.props

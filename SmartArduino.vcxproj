@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{0E13B31F-9DAE-46F9-A8A6-ED0F5968BD53}</ProjectGuid>
+    <Keyword>MakeFileProj</Keyword>
+    <RootNamespace>SmartArduino</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <ArduinoFqbn>esp32:esp32:esp32da</ArduinoFqbn>
+    <ArduinoCli></ArduinoCli>
+    <ArduinoPort></ArduinoPort>
+  </PropertyGroup>
+  <Import Project="$(ProjectDir)visual-studio.local.props" Condition="Exists('$(ProjectDir)visual-studio.local.props')" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)build\visual-studio\$(Configuration)\</OutDir>
+    <IntDir>$(OutDir)vs\</IntDir>
+    <ArduinoCommand>powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(ProjectDir)tools\arduino.ps1&quot; -Configuration &quot;$(Configuration)&quot; -Fqbn &quot;$(ArduinoFqbn)&quot; -Cli &quot;$(ArduinoCli)&quot; -Port &quot;$(ArduinoPort)&quot;</ArduinoCommand>
+    <NMakeBuildCommandLine>$(ArduinoCommand) -Action Build</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(ArduinoCommand) -Action Rebuild</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(ArduinoCommand) -Action Clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(OutDir)SmartArduino.ino.bin</NMakeOutput>
+    <NMakeIncludeSearchPath>$(ProjectDir);$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="Asserts.cpp" />
+    <ClCompile Include="CO2Alerter.cpp" />
+    <ClCompile Include="Config.cpp" />
+    <ClCompile Include="HumidityPlantAlerter.cpp" />
+    <ClCompile Include="KeyboardTracker.cpp" />
+    <ClCompile Include="KeyboardTrigger.cpp" />
+    <ClCompile Include="LaMetricAirQualityProvider.cpp" />
+    <ClCompile Include="LaMetricBluetoothController.cpp" />
+    <ClCompile Include="LaMetricBrightnessController.cpp" />
+    <ClCompile Include="LaMetricManager.cpp" />
+    <ClCompile Include="LaMetricRoomTemperatureProvider.cpp" />
+    <ClCompile Include="LaMetricUtils.cpp" />
+    <ClCompile Include="Logger.cpp" />
+    <ClCompile Include="OvertimeTracker.cpp" />
+    <ClCompile Include="Printer3DProvider.cpp" />
+    <ClCompile Include="RequestsServer.cpp" />
+    <ClCompile Include="SmartThingsEvents.cpp" />
+    <ClCompile Include="SmartThingsManager.cpp" />
+    <ClCompile Include="SmartThingsStream.cpp" />
+    <ClCompile Include="SteamBootstrapper.cpp" />
+    <ClCompile Include="StringDict.cpp" />
+    <ClCompile Include="TVModeDetector.cpp" />
+    <ClCompile Include="UpdateManager.cpp" />
+    <ClCompile Include="Utils.cpp" />
+    <ClInclude Include="Asserts.h" />
+    <ClInclude Include="CO2Alerter.h" />
+    <ClInclude Include="Config.h" />
+    <ClInclude Include="HumidityPlantAlerter.h" />
+    <ClInclude Include="KeyboardTracker.h" />
+    <ClInclude Include="KeyboardTrigger.h" />
+    <ClInclude Include="LaMetricAirQualityProvider.h" />
+    <ClInclude Include="LaMetricBluetoothController.h" />
+    <ClInclude Include="LaMetricBrightnessController.h" />
+    <ClInclude Include="LaMetricManager.h" />
+    <ClInclude Include="LaMetricRoomTemperatureProvider.h" />
+    <ClInclude Include="LaMetricUtils.h" />
+    <ClInclude Include="Locks.h" />
+    <ClInclude Include="Logger.h" />
+    <ClInclude Include="OvertimeTracker.h" />
+    <ClInclude Include="Printer3DProvider.h" />
+    <ClInclude Include="RequestsServer.h" />
+    <ClInclude Include="SABleKeyboard.h" />
+    <ClInclude Include="SmartThingsEvents.h" />
+    <ClInclude Include="SmartThingsManager.h" />
+    <ClInclude Include="SmartThingsStream.h" />
+    <ClInclude Include="SteamBootstrapper.h" />
+    <ClInclude Include="StringDict.h" />
+    <ClInclude Include="TVModeDetector.h" />
+    <ClInclude Include="UpdateManager.h" />
+    <ClInclude Include="Utils.h" />
+    <None Include="SmartArduino.ino" />
+    <None Include="README.md" />
+    <None Include="tools\arduino.ps1" />
+    <None Include="visual-studio.local.props.example" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="Upload">
+    <Exec Command="$(ArduinoCommand) -Action Upload" WorkingDirectory="$(ProjectDir)" />
+  </Target>
+</Project>
