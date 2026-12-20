@@ -8,7 +8,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
-namespace SA::Internal
+namespace SA::SmartThings::Internal
 {
   namespace
   {
@@ -82,7 +82,7 @@ namespace SA::Internal
       vTaskDelete(nullptr);
     };
 
-    if (m_workerState.load() == WorkerState::NotStarted && !m_router.GetDeviceIDs().empty())
+    if (m_workerState.load() == WorkerState::NotStarted && m_router.HasListeners())
     {
       m_workerState = WorkerState::Running;
       VERIFY(xTaskCreate(runWorker, "SmartThingsSSE", 12288, this, 1, nullptr) == pdPASS);

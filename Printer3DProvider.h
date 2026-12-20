@@ -20,9 +20,9 @@ namespace SA
     virtual void Update() override;
     void ConnectToPrinter();
 
-    virtual unsigned long GetInterval() const override
+    virtual float GetInterval() const override
     {
-      return 15u * 1000u;
+      return 15.0f;
     }
 
     std::unique_ptr<LaMetricFrameRequestHandle> m_frameHandle;

@@ -4,7 +4,7 @@
 #include <NetworkClientSecure.h>
 #include <atomic>
 
-namespace SA::Internal
+namespace SA::SmartThings::Internal
 {
   class SmartThingsStream
   {
@@ -44,4 +44,4 @@ namespace SA::Internal
     std::atomic<WorkerState> m_workerState{WorkerState::NotStarted};
     std::atomic<bool> m_deviceIDsChanged{true};
   };
-} // namespace SA::Internal
+} // namespace SA::SmartThings::Internal

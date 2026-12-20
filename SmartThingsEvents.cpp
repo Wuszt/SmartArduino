@@ -24,7 +24,7 @@ namespace SA
   }
 }
 
-namespace SA::Internal
+namespace SA::SmartThings::Internal
 {
   EventTarget MakeEventTarget(const char* deviceID, const char* key, const char* component)
   {
@@ -141,6 +141,12 @@ namespace SA::Internal
     }
 
     return true;
+  }
+
+  bool EventRouter::HasListeners() const
+  {
+    SCOPE_LOCK(m_mutex);
+    return !m_listeners.empty();
   }
 
   void EventRouter::Push(DeviceEvent event)

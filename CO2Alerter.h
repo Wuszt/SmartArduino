@@ -17,9 +17,9 @@ namespace SA
 
   private:
     virtual void Update() override;
-    virtual unsigned long GetInterval() const override
+    virtual float GetInterval() const override
     {
-      return 60u * 1000u;
+      return 60.0f;
     }
 
     std::unique_ptr<LaMetricFrameRequestHandle> m_frameHandle;

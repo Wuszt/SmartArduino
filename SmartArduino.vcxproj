@@ -65,6 +65,7 @@
     <ClInclude Include="CO2Alerter.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="HumidityPlantAlerter.h" />
+    <ClInclude Include="InstanceStorage.h" />
     <ClInclude Include="KeyboardTracker.h" />
     <ClInclude Include="KeyboardTrigger.h" />
     <ClInclude Include="LaMetricAirQualityProvider.h" />

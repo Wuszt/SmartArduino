@@ -9,11 +9,11 @@
 
 namespace SA
 {
-  OvertimeTracker::OvertimeTracker(RequestsServer& server)
+  OvertimeTracker::OvertimeTracker(SmartThings::Internal::RequestsServer& server)
     : IUpdatable(Bucket::Update)
     , m_server(server)
   {
-    m_serverRequestHandle = std::make_unique<RequestsServerListenerHandle>(server.RegisterListener("OvertimeTracker", [&](const char* payload)
+    m_serverRequestHandle = std::make_unique<SmartThings::Internal::RequestsServerListenerHandle>(server.RegisterListener("OvertimeTracker", [&](const char* payload)
     {
       if (auto remainingTime = Utils::ParseValue<int>(payload))
       {

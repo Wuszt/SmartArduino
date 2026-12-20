@@ -12,9 +12,9 @@ namespace SA
     public:
       KeyboardTracker(SABleKeyboard& keyboard);
       virtual void Update() override;
-      virtual unsigned long GetInterval() const override
+      virtual float GetInterval() const override
       {
-        return 10u * 1000u;
+        return 10.0f;
       }
 
       virtual const char* GetName() const override

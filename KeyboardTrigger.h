@@ -11,9 +11,9 @@ namespace SA
     public:
       KeyboardTrigger(SABleKeyboard& keyboard, const char* triggeringDeviceID);
       virtual void Update() override;
-      virtual unsigned long GetInterval() const override
+      virtual float GetInterval() const override
       {
-        return (10u + random(0, 5)) * 1000u;
+        return 10.0f + random(0, 5);
       }
 
       virtual const char* GetName() const override = 0;

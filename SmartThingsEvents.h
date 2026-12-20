@@ -32,7 +32,7 @@ namespace SA
   };
 }
 
-namespace SA::Internal
+namespace SA::SmartThings::Internal
 {
   constexpr size_t c_maxListeners = 64;
   constexpr size_t c_maxPendingEvents = 128;
@@ -80,6 +80,7 @@ namespace SA::Internal
 
     Handle Register(EventTarget target, Callback callback);
     bool Unregister(Handle handle);
+    bool HasListeners() const;
     void Push(DeviceEvent event);
     void Dispatch(size_t maxEvents = 16);
     std::vector<String> GetDeviceIDs() const;

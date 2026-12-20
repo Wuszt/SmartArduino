@@ -7,22 +7,22 @@
 #include <Locks.h>
 
 class AsyncWebServer;
-namespace SA
+namespace SA::SmartThings::Internal
 {
-    class RequestsServerListenerHandle
+  class RequestsServerListenerHandle
+  {
+  public:
+    RequestsServerListenerHandle()
     {
-    public:
-      RequestsServerListenerHandle()
-      {
-        static unsigned long s_prev = 0;
-        m_value = ++s_prev;
-      }
+      static unsigned long s_prev = 0;
+      m_value = ++s_prev;
+    }
 
-      bool operator==(const RequestsServerListenerHandle&) const = default;
+    bool operator==(const RequestsServerListenerHandle&) const = default;
 
-    private:
-      unsigned long m_value = 0;
-    };
+  private:
+    unsigned long m_value = 0;
+  };
 
   class RequestsServer
   {
@@ -31,12 +31,10 @@ namespace SA
 
     RequestsServer();
     ~RequestsServer();
-    
-    void Init();
 
     [[nodiscard]] ListenerHandle RegisterListener(String name, std::function<void(const char*)> callback);
     bool UnregisterListener(ListenerHandle handle);
-  
+
   private:
     struct Listener
     {
@@ -46,6 +44,7 @@ namespace SA
     };
 
     std::unique_ptr<AsyncWebServer> m_server;
+    bool m_started = false;
 
     SA::Mutex m_listenersMutex;
     std::vector<Listener> m_listeners;

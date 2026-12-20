@@ -1,3 +1,6 @@
+#pragma once
+#include "Asserts.h"
+#include "UpdateManager.h"
 #include <WString.h>
 #include <vector>
 #include <optional>
@@ -22,12 +25,17 @@ namespace SA
   class LaMetricManager
   {
     public:
+      LaMetricManager();
+      ~LaMetricManager();
+      LaMetricManager(const LaMetricManager&) = delete;
+      LaMetricManager& operator=(const LaMetricManager&) = delete;
+
       using RequestHandle = LaMetricFrameRequestHandle;
 
       static LaMetricManager& Get()
       {
-        static LaMetricManager s_instance;
-        return s_instance;
+        ASSERT(s_instance);
+        return *s_instance;
       }
 
       struct Frame
@@ -49,9 +57,8 @@ namespace SA
       bool UpdateFrame(RequestHandle handle, Frame frame);
       bool RemoveFrame(RequestHandle handle);
 
-      void PostUpdate();
-
     private:
+      void FlushFrames();
       void SetFrames();
 
       struct RegisteredFrame
@@ -60,7 +67,9 @@ namespace SA
         RequestHandle m_handle;
       };
 
+      inline static LaMetricManager* s_instance = nullptr;
       std::vector<RegisteredFrame> m_frames;
       bool m_areFramesDirty = false;
+      CallbackUpdatable m_flush;
   };
 }

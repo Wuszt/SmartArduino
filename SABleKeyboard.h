@@ -5,12 +5,16 @@ namespace SA
   class SABleKeyboard : public BleKeyboard
   {
     public:
-      using BleKeyboard::BleKeyboard;
+      explicit SABleKeyboard(const char* name)
+        : BleKeyboard(name, name, 100)
+      {
+        begin();
+      }
 
-    bool IsAuthenticated() const
-    {
-      return m_isAuthenticated;
-    }    
+      bool IsAuthenticated() const
+      {
+        return m_isAuthenticated;
+      }
 
     protected:
       virtual void onAuthenticationComplete(NimBLEConnInfo& connInfo) override

@@ -7,6 +7,21 @@
 
 namespace SA
 {
+  LaMetricManager::LaMetricManager()
+    : m_flush(IUpdatable::Bucket::Flush, [this]()
+      {
+        FlushFrames();
+      })
+  {
+    ASSERT(!s_instance);
+    s_instance = this;
+  }
+
+  LaMetricManager::~LaMetricManager()
+  {
+    s_instance = nullptr;
+  }
+
   void LaMetricManager::SetFrames()
   {
     constexpr int bufferSize = 512;
@@ -84,7 +99,7 @@ namespace SA
     return false;
   }
 
-  void LaMetricManager::PostUpdate()
+  void LaMetricManager::FlushFrames()
   {
     if (m_areFramesDirty)
     {

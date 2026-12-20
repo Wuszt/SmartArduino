@@ -5,19 +5,23 @@
 
 namespace SA
 {
-  class RequestsServer;
-  class RequestsServerListenerHandle;
+  namespace SmartThings::Internal
+  {
+    class RequestsServer;
+    class RequestsServerListenerHandle;
+  }
+
   class LaMetricFrameRequestHandle;
   
   class OvertimeTracker : public IUpdatable
   {
   public:
-    OvertimeTracker(RequestsServer& server);
+    OvertimeTracker(SmartThings::Internal::RequestsServer& server);
     ~OvertimeTracker();
     virtual void Update() override;
-    virtual unsigned long GetInterval() const override
+    virtual float GetInterval() const override
     {
-      return (60u + random(0, 10)) * 1000u;
+      return 60.0f + random(0, 10);
     }
 
     virtual const char* GetName() const override
@@ -26,9 +30,9 @@ namespace SA
     }
 
   private:
-    std::unique_ptr<RequestsServerListenerHandle> m_serverRequestHandle;
+    std::unique_ptr<SmartThings::Internal::RequestsServerListenerHandle> m_serverRequestHandle;
     std::unique_ptr<LaMetricFrameRequestHandle> m_frameRequestHandle;
-    RequestsServer& m_server;
+    SmartThings::Internal::RequestsServer& m_server;
     std::optional<int> m_remainingTime = 0;
   };
 }

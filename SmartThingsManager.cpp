@@ -88,31 +88,65 @@ namespace SA
     return prefs.getString(tokenKey, "");
   }
 
-  SmartThingsManager::SmartThingsManager() = default;
+  SmartThingsManager::SmartThingsManager()
+    : m_preUpdate(IUpdatable::Bucket::PreUpdate, [this]()
+      {
+        DispatchEvents();
+      }, 1.0f, true)
+    , m_postUpdate(IUpdatable::Bucket::PostUpdate, [this]()
+      {
+        FinishUpdate();
+      })
+  {
+    ASSERT(!s_instance);
+    m_preUpdate.SetUpdatesEnabled(false);
+    s_instance = this;
+  }
 
-  SmartThingsManager::~SmartThingsManager() = default;
+  SmartThingsManager::~SmartThingsManager()
+  {
+    s_instance = nullptr;
+  }
 
-  SmartThingsManager::ListenerHandle SmartThingsManager::RegisterValueChangedRaw(Internal::EventTarget target, Internal::EventRouter::Callback callback)
+  SmartThingsManager::ListenerHandle SmartThingsManager::RegisterValueChangedRaw(SmartThings::Internal::EventTarget target, SmartThings::Internal::EventRouter::Callback callback)
   {
     if (!m_stream)
     {
-      m_stream = std::make_unique<Internal::SmartThingsStream>(GetOrCreateToken);
+      m_stream = std::make_unique<SmartThings::Internal::SmartThingsStream>(GetOrCreateToken);
     }
 
-    return m_stream->GetRouter().Register(std::move(target), std::move(callback));
+    const auto handle = m_stream->GetRouter().Register(std::move(target), std::move(callback));
+    if (handle.IsValid())
+    {
+      m_preUpdate.SetUpdatesEnabled(true);
+    }
+
+    return handle;
   }
 
   bool SmartThingsManager::UnregisterValueChanged(ListenerHandle handle)
   {
-    return m_stream && m_stream->GetRouter().Unregister(handle);
+    if (!m_stream || !m_stream->GetRouter().Unregister(handle))
+    {
+      return false;
+    }
+
+    m_preUpdate.SetUpdatesEnabled(m_stream->GetRouter().HasListeners());
+    return true;
   }
 
-  void SmartThingsManager::ProcessEvents()
+  void SmartThingsManager::DispatchEvents()
   {
     if (m_stream)
     {
       m_stream->ProcessEvents();
     }
+  }
+
+  void SmartThingsManager::FinishUpdate()
+  {
+    DispatchEvents();
+    m_cache.reset();
   }
 
   SmartThingsManager::Cache& SmartThingsManager::GetCache()

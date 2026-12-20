@@ -12,9 +12,9 @@ namespace SA
     }
 
     virtual void Update() override;
-    virtual unsigned long GetInterval() const override
+    virtual float GetInterval() const override
     {
-      return 60u * 1000u;
+      return 60.0f;
     }
 
     virtual const char* GetName() const override
