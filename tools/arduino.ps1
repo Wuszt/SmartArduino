@@ -3,7 +3,7 @@ param(
     [ValidateSet('Build', 'Rebuild', 'Clean', 'Upload')]
     [string]$Action = 'Build',
     [string]$Cli = '',
-    [string]$Fqbn = 'esp32:esp32:esp32da',
+    [string]$Fqbn = 'esp32:esp32:esp32da:PartitionScheme=huge_app',
     [string]$Port = '',
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Debug'
