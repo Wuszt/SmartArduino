@@ -79,7 +79,7 @@ namespace SA::Utils
   template<>
   std::optional<int> ParseValue<int>(const char* str)
   {
-    char *endptr;
+    char* endptr = nullptr;
     int result = strtol(str, &endptr, 10);
     if (endptr == str) 
     {
@@ -121,7 +121,7 @@ namespace SA::Utils
   template<>
   std::optional<float> ParseValue<float>(const char* str)
   {
-    char *endptr;
+    char* endptr = nullptr;
     float result = strtof(str, &endptr);
     if (endptr == str) 
     {

@@ -8,24 +8,21 @@
 #include <cstring>
 #include <string_view>
 
-namespace SA
+namespace SA::SmartThings::Internal
 {
-  SmartThingsListenerHandle SmartThingsListenerHandle::Create()
+  ListenerID ListenerID::Create()
   {
-    static std::atomic<unsigned long> nextHandle{0};
+    static std::atomic<unsigned long> nextID{0};
     unsigned long value;
     do
     {
-      value = nextHandle.fetch_add(1, std::memory_order_relaxed) + 1;
+      value = nextID.fetch_add(1, std::memory_order_relaxed) + 1;
     }
     while (value == 0);
 
-    return SmartThingsListenerHandle(value);
+    return ListenerID(value);
   }
-}
 
-namespace SA::SmartThings::Internal
-{
   EventTarget MakeEventTarget(const char* deviceID, const char* key, const char* component)
   {
     ASSERT(deviceID && *deviceID);

@@ -37,17 +37,17 @@ namespace SA
   public:
     CallbackUpdatable(Bucket bucket, std::function<void()> callback, float interval = 0.0f, bool wakeScheduler = false);
 
-    void Update() override
+    virtual void Update() override
     {
       m_callback();
     }
 
-    const char* GetName() const override
+    virtual const char* GetName() const override
     {
       return "CallbackUpdatable";
     }
 
-    float GetInterval() const override
+    virtual float GetInterval() const override
     {
       return m_interval;
     }

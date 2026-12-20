@@ -1,16 +1,18 @@
 #pragma once
+#include <functional>
+#include <memory>
 #include <optional>
+#include <type_traits>
+#include <utility>
 #include <WString.h>
 #include <NetworkClientSecure.h>
 #include "StringDict.h"
 #include "SmartThingsEvents.h"
 #include "UpdateManager.h"
 #include "Asserts.h"
-#include <memory>
 
 namespace SA
 {
-  class StringDict;
   namespace SmartThings::Internal
   {
     class SmartThingsStream;
@@ -28,28 +30,68 @@ namespace SA
         return *s_instance;
       }
 
-      using ListenerHandle = SmartThingsListenerHandle;
+      class ListenerHandle
+      {
+      public:
+        ListenerHandle() = default;
+        ListenerHandle(const ListenerHandle&) = delete;
+        ListenerHandle& operator=(const ListenerHandle&) = delete;
+        ListenerHandle(ListenerHandle&& other);
+        ListenerHandle& operator=(ListenerHandle&& other);
+        ~ListenerHandle();
+
+        bool IsValid() const
+        {
+          return m_id.IsValid();
+        }
+
+      private:
+        friend class SmartThingsManager;
+        explicit ListenerHandle(SmartThings::Internal::ListenerID id)
+          : m_id(id)
+        {
+        }
+
+        SmartThings::Internal::ListenerID m_id;
+      };
 
       template<class T>
-      [[nodiscard]] ListenerHandle RegisterValueChanged(const char* deviceID, const char* key, std::function<void(T)> callback, const char* component = "main")
+      [[nodiscard]] ListenerHandle RegisterValueChanged(const char* deviceID, const char* key, std::function<void(T)> callback, bool notifyInitialValue, const char* component = "main")
       {
         static_assert(std::is_same_v<T, bool> || std::is_same_v<T, int> || std::is_same_v<T, float> || std::is_same_v<T, const char*>, "Unsupported callback value type");
         ASSERT(callback);
 
-        auto target = SmartThings::Internal::MakeEventTarget(deviceID, key, component);
-
-        return RegisterValueChangedRaw(std::move(target), [callback = std::move(callback)](const char* value)
+        auto onValue = [callback](const char* value)
         {
           const auto parsed = Utils::ParseValue<T>(value);
           ASSERT(parsed);
           callback(*parsed);
-        });
+        };
+
+        auto target = SmartThings::Internal::MakeEventTarget(deviceID, key, component);
+        auto handle = RegisterValueChangedRaw(std::move(target), std::move(onValue));
+        if (!handle.IsValid() || !notifyInitialValue)
+        {
+          return handle;
+        }
+
+        const StringDict status = GetDeviceStatus(deviceID, false, component);
+        if (const auto value = status.GetValue<T>(key))
+        {
+          callback(*value);
+        }
+        else
+        {
+          Serial.printf("[%hs] Failed to read initial %s for %s/%s\n", __FUNCTION__, key, deviceID, component);
+        }
+
+        return handle;
       }
 
-      bool UnregisterValueChanged(ListenerHandle handle);
+      bool UnregisterValueChanged(ListenerHandle& handle);
 
       void RefreshDevice(const char* deviceID);
-      StringDict GetDeviceStatus(const char* deviceID, bool forceDataRefresh);
+      StringDict GetDeviceStatus(const char* deviceID, bool forceDataRefresh, const char* component = "main");
 
       template<class T>
       std::optional<T> GetDeviceValue(const char* deviceID, const char* key, bool forceDataRefresh)

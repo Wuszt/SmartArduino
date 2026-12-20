@@ -1,27 +1,18 @@
-#include "UpdateManager.h"
-#include <memory>
+#pragma once
+#include "LaMetricManager.h"
+#include "SmartThingsManager.h"
 
 namespace SA
 {
-  class LaMetricFrameRequestHandle;
-  class CO2Alerter : public IUpdatable
+  class CO2Alerter
   {
   public:
     CO2Alerter();
-    ~CO2Alerter();
-
-    virtual const char* GetName() const override
-    {
-      return "CO2Alerter";
-    }
 
   private:
-    virtual void Update() override;
-    virtual float GetInterval() const override
-    {
-      return 60.0f;
-    }
+    void UpdateFrame(int co2);
 
-    std::unique_ptr<LaMetricFrameRequestHandle> m_frameHandle;
+    std::optional<LaMetricFrameRequestHandle> m_frameHandle;
+    SmartThingsManager::ListenerHandle m_listener;
   };
 }

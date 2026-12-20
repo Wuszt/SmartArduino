@@ -27,7 +27,7 @@ namespace SA
 
     if (currentTime + timeBeforeRefresh > expirationTime)
     {
-      Serial.println("Token has expired, generating new one...");
+      Serial.printf("[%hs] Token has expired, generating new one...\n", __FUNCTION__);
       const char* url = "https://api.smartthings.com/oauth/token";
 
       HTTPClient https;
@@ -88,6 +88,30 @@ namespace SA
     return prefs.getString(tokenKey, "");
   }
 
+  SmartThingsManager::ListenerHandle::ListenerHandle(ListenerHandle&& other)
+    : m_id(std::exchange(other.m_id, {}))
+  {
+  }
+
+  SmartThingsManager::ListenerHandle& SmartThingsManager::ListenerHandle::operator=(ListenerHandle&& other)
+  {
+    if (this != &other)
+    {
+      ListenerHandle previous(std::move(*this));
+      m_id = std::exchange(other.m_id, {});
+    }
+
+    return *this;
+  }
+
+  SmartThingsManager::ListenerHandle::~ListenerHandle()
+  {
+    if (IsValid())
+    {
+      SmartThingsManager::Get().UnregisterValueChanged(*this);
+    }
+  }
+
   SmartThingsManager::SmartThingsManager()
     : m_preUpdate(IUpdatable::Bucket::PreUpdate, [this]()
       {
@@ -115,7 +139,7 @@ namespace SA
       m_stream = std::make_unique<SmartThings::Internal::SmartThingsStream>(GetOrCreateToken);
     }
 
-    const auto handle = m_stream->GetRouter().Register(std::move(target), std::move(callback));
+    ListenerHandle handle(m_stream->GetRouter().Register(std::move(target), std::move(callback)));
     if (handle.IsValid())
     {
       m_preUpdate.SetUpdatesEnabled(true);
@@ -124,9 +148,9 @@ namespace SA
     return handle;
   }
 
-  bool SmartThingsManager::UnregisterValueChanged(ListenerHandle handle)
+  bool SmartThingsManager::UnregisterValueChanged(ListenerHandle& handle)
   {
-    if (!m_stream || !m_stream->GetRouter().Unregister(handle))
+    if (!m_stream || !handle.IsValid() || !m_stream->GetRouter().Unregister(std::exchange(handle.m_id, {})))
     {
       return false;
     }
@@ -206,7 +230,7 @@ namespace SA
     }
   }
 
-  StringDict SmartThingsManager::GetDeviceStatus(const char* deviceID, bool forceDataRefresh)
+  StringDict SmartThingsManager::GetDeviceStatus(const char* deviceID, bool forceDataRefresh, const char* component)
   {
     HTTPClient https;
 
@@ -242,7 +266,9 @@ namespace SA
     }
 
     String payload = https.getString();
-    return StringDict(payload.c_str(), "/root/components/main/");
+    char prefix[256];
+    snprintf(prefix, sizeof(prefix), "/root/components/%s/", component);
+    return StringDict(payload.c_str(), prefix);
   }
 
   void SmartThingsManager::RefreshDevice(const char* deviceID)

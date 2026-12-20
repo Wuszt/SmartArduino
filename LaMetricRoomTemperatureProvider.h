@@ -1,28 +1,21 @@
 #pragma once
-#include "UpdateManager.h"
-#include <memory>
+#include "LaMetricManager.h"
+#include "SmartThingsManager.h"
 
-class NetworkClientSecure;
 namespace SA
 {
-  struct LaMetricFrameRequestHandle;
-  class LaMetricRoomTemperatureProvider : public IUpdatable
+  class LaMetricRoomTemperatureProvider
   {
   public:
-      LaMetricRoomTemperatureProvider();
-      
-      virtual const char* GetName() const override
-      {
-        return "LaMetricRoomTemperatureProvider";
-      }
+    LaMetricRoomTemperatureProvider();
 
   private:
-    virtual void Update() override;
-    virtual float GetInterval() const override
-    {
-      return 5.0f * 60.0f;
-    }
+    void UpdateFrame();
 
-    std::unique_ptr<LaMetricFrameRequestHandle> m_requestHandle;
+    LaMetricFrameRequestHandle m_requestHandle;
+    std::optional<float> m_temperature;
+    std::optional<bool> m_isHeating;
+    SmartThingsManager::ListenerHandle m_temperatureListener;
+    SmartThingsManager::ListenerHandle m_heaterListener;
   };
 }

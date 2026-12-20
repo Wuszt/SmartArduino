@@ -54,7 +54,7 @@ namespace SA
         m_pending.push(std::move(construct));
       }
 
-      void Update() override
+      virtual void Update() override
       {
         m_pending.front()();
         m_pending.pop();
@@ -65,12 +65,12 @@ namespace SA
         }
       }
 
-      float GetInterval() const override
+      virtual float GetInterval() const override
       {
         return 10.0f;
       }
 
-      const char* GetName() const override
+      virtual const char* GetName() const override
       {
         return "StartupManager";
       }

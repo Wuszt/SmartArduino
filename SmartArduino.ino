@@ -31,11 +31,10 @@ void setup()
   SA::Utils::InitializeClock();
 
   auto& keyboard = g_instances.Add<SA::SABleKeyboard>("SmartArduino");
-  auto& smartThingsServer = g_instances.Add<SA::SmartThings::Internal::RequestsServer>();
-  g_instances.Add<SA::OvertimeTracker>(smartThingsServer);
-
+  auto& requestsServer = g_instances.Add<SA::RequestsServer>();
   g_instances.Add<SA::SmartThingsManager>();
   g_instances.Add<SA::LaMetricManager>();
+  g_instances.Add<SA::OvertimeTracker>(requestsServer);
 
   g_instances.AddDeferred<SA::TVModeDetector>();
   g_instances.AddDeferred<SA::LaMetricRoomTemperatureProvider>();

@@ -1,25 +1,14 @@
 #pragma once
-#include "UpdateManager.h"
+#include "SmartThingsManager.h"
 
 namespace SA
 {
-  class LaMetricBrightnessController : public IUpdatable
+  class LaMetricBrightnessController
   {
   public:
-    LaMetricBrightnessController()
-      : IUpdatable(Bucket::Update)
-    {
-    }
+    LaMetricBrightnessController();
 
-    virtual void Update() override;
-    virtual float GetInterval() const override
-    {
-      return 60.0f;
-    }
-
-    virtual const char* GetName() const override
-    {
-      return "LaMetricBrightnessController";
-    }
+  private:
+    SmartThingsManager::ListenerHandle m_listener;
   };
 }

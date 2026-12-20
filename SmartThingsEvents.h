@@ -8,14 +8,14 @@
 #include <string>
 #include <vector>
 
-namespace SA
+namespace SA::SmartThings::Internal
 {
-  class SmartThingsListenerHandle
+  class ListenerID
   {
   public:
-    SmartThingsListenerHandle() = default;
-    static SmartThingsListenerHandle Create();
-    bool operator==(const SmartThingsListenerHandle&) const = default;
+    ListenerID() = default;
+    static ListenerID Create();
+    bool operator==(const ListenerID&) const = default;
 
     bool IsValid() const
     {
@@ -23,17 +23,14 @@ namespace SA
     }
 
   private:
-    explicit SmartThingsListenerHandle(unsigned long value)
+    explicit ListenerID(unsigned long value)
       : m_value(value)
     {
     }
 
     unsigned long m_value = 0;
   };
-}
 
-namespace SA::SmartThings::Internal
-{
   constexpr size_t c_maxListeners = 64;
   constexpr size_t c_maxPendingEvents = 128;
   constexpr size_t c_maxEventBytes = 4096;
@@ -70,7 +67,7 @@ namespace SA::SmartThings::Internal
   class EventRouter
   {
   public:
-    using Handle = SmartThingsListenerHandle;
+    using Handle = ListenerID;
     using Callback = std::function<void(const char*)>;
 
     explicit EventRouter(std::function<void()> onListenersChanged = {})

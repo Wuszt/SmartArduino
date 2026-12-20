@@ -1,27 +1,18 @@
-#include "UpdateManager.h"
-#include <memory>
+#pragma once
+#include "LaMetricManager.h"
+#include "SmartThingsManager.h"
 
 namespace SA
 {
-  class LaMetricFrameRequestHandle;
-  class HumidityPlantAlerter : public IUpdatable
+  class HumidityPlantAlerter
   {
   public:
     HumidityPlantAlerter();
-    ~HumidityPlantAlerter();
-
-    virtual const char* GetName() const override
-    {
-      return "HumidityPlantAlerter";
-    }
 
   private:
-    virtual void Update() override;
-    virtual float GetInterval() const override
-    {
-      return 5.0f * 60.0f;
-    }
+    void UpdateFrame(float humidity);
 
-    std::unique_ptr<LaMetricFrameRequestHandle> m_frameHandle;
+    std::optional<LaMetricFrameRequestHandle> m_frameHandle;
+    SmartThingsManager::ListenerHandle m_listener;
   };
 }

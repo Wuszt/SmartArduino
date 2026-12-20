@@ -1,40 +1,38 @@
 #include "KeyboardTrigger.h"
-#include "Logger.h"
-#include "Config.h"
-#include <HTTPClient.h>
-#include <WString.h>
-#include "SmartThingsManager.h"
-#include "StringDict.h"
 #include <SABleKeyboard.h>
 
 namespace SA
 {
-  bool ShouldBeTriggered(const char* deviceID)
-  {
-    return SmartThingsManager::Get().IsSwitchEnabled(deviceID, true);
-  }
-
-  void ReportCompletion(const char* deviceID)
-  {
-    SmartThingsManager::Get().SetSwitchValue(deviceID, false);
-  }
-
   KeyboardTrigger::KeyboardTrigger(SABleKeyboard& keyboard, const char* triggeringDeviceID)
-    : IUpdatable(Bucket::Update)
+    : IUpdatable(Bucket::Update, false)
     , m_keyboard(keyboard)
     , m_triggeringDeviceID(triggeringDeviceID)
   {
+    SetUpdatesEnabled(false);
+    const auto onSwitchChanged = [this](bool enabled)
+    {
+      if (m_isSwitchOn == enabled)
+      {
+        return;
+      }
+
+      m_isSwitchOn = enabled;
+      SetUpdatesEnabled(enabled);
+    };
+
+    m_listener = SmartThingsManager::Get().RegisterValueChanged<bool>(m_triggeringDeviceID, "switch/switch/value", onSwitchChanged, true);
+    ASSERT(m_listener.IsValid());
   }
 
   void KeyboardTrigger::Update()
   {
-    if (ShouldBeTriggered(m_triggeringDeviceID))
+    if (!m_keyboard.IsAuthenticated())
     {
-      if (m_keyboard.IsAuthenticated()) 
-      {
-        OnTriggered();
-        ReportCompletion(m_triggeringDeviceID);
-      }
+      return;
     }
+
+    SetUpdatesEnabled(false);
+    OnTriggered();
+    SmartThingsManager::Get().SetSwitchValue(m_triggeringDeviceID, false);
   }
 }

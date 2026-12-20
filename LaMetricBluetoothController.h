@@ -1,31 +1,14 @@
 #pragma once
-#include "UpdateManager.h"
-#include <optional>
-
-class NetworkClientSecure;
+#include "SmartThingsManager.h"
 
 namespace SA
 {
-  class LaMetricBluetoothController : public IUpdatable
+  class LaMetricBluetoothController
   {
   public:
-    LaMetricBluetoothController()
-      : IUpdatable(Bucket::Update)
-    {
-    }
+    LaMetricBluetoothController();
 
-    virtual void Update() override;
-    virtual float GetInterval() const override
-    {
-      return 60.0f;
-    }
-
-    virtual const char* GetName() const override
-      {
-        return "LaMetricBluetoothController";
-      }
-  
   private:
-    std::optional<bool> m_shouldBeEnabled;
+    SmartThingsManager::ListenerHandle m_listener;
   };
 }

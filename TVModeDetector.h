@@ -14,7 +14,7 @@ namespace SA
       {
       }
 
-      void Update() override;
+      virtual void Update() override;
       virtual float GetInterval() const override
       {
         return 10.0f;

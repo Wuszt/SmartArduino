@@ -1,79 +1,76 @@
-#include <stdio.h>
 #include "OvertimeTracker.h"
-#include "RequestsServer.h"
-#include "Utils.h"
-#include "Arduino.h"
-#include "LaMetricManager.h"
-#include "SmartThingsManager.h"
 #include "Config.h"
+#include "Utils.h"
 
 namespace SA
 {
-  OvertimeTracker::OvertimeTracker(SmartThings::Internal::RequestsServer& server)
-    : IUpdatable(Bucket::Update)
-    , m_server(server)
+  OvertimeTracker::OvertimeTracker(RequestsServer& server)
   {
-    m_serverRequestHandle = std::make_unique<SmartThings::Internal::RequestsServerListenerHandle>(server.RegisterListener("OvertimeTracker", [&](const char* payload)
+    const auto onRequest = [this](const char* payload)
     {
-      if (auto remainingTime = Utils::ParseValue<int>(payload))
+      const auto remainingTime = Utils::ParseValue<int>(payload);
+      if (!remainingTime)
       {
-        m_remainingTime = *remainingTime;
-      }
-      else
-      {
-        Serial.printf("[%hs] Failed to parse the request. \n", __FUNCTION__);
-      }
-    }));
-  }
-
-  OvertimeTracker::~OvertimeTracker()
-  {
-    m_server.UnregisterListener(*m_serverRequestHandle);
-  }
-
-  void OvertimeTracker::Update()
-  {
-    LaMetricManager::Frame frame;
-
-    if (m_remainingTime.has_value())
-    {
-      if (!SmartThingsManager::Get().IsSwitchEnabled(Config::c_overtimeActivatorDevice, false))
-      {
-        if (m_frameRequestHandle)
-        {
-          LaMetricManager::Get().RemoveFrame(*m_frameRequestHandle);
-          m_frameRequestHandle = nullptr;
-        }
-
-        m_remainingTime.reset();
+        Serial.printf("[%hs] Failed to parse the request.\n", __FUNCTION__);
         return;
       }
 
-      if (*m_remainingTime > 0)
+      UpdateFrame(*remainingTime);
+    };
+
+    const auto onSwitchChanged = [this, &server, onRequest](bool active)
+    {
+      if (active == m_serverRequestHandle.IsValid())
       {
-        const int remainingHours = static_cast<int>(*m_remainingTime / 3600);
-        const int remainingMinutes = static_cast<int>(*m_remainingTime / 60) - remainingHours * 60;
-        const int maxTime = 8 * 60 * 60;
-        char textBuffer[64];
-        snprintf(textBuffer, sizeof(textBuffer), "%dh %dm", remainingHours, remainingMinutes);
-        frame.m_text = textBuffer;
-        frame.m_icon = 51055;
-        frame.m_goalData = {.m_start = 0, .m_current = maxTime - *m_remainingTime, .m_end = maxTime};
-      }
-      else
-      {
-        frame.m_text = "OVER";
-        frame.m_icon = 681;
+        return;
       }
 
-      if (m_frameRequestHandle == nullptr)
+      if (active)
       {
-        m_frameRequestHandle = std::make_unique<LaMetricFrameRequestHandle>(LaMetricManager::Get().AddFrame(std::move(frame)));
+        m_serverRequestHandle = server.RegisterListener("OvertimeTracker", onRequest);
       }
       else
       {
-        LaMetricManager::Get().UpdateFrame(*m_frameRequestHandle, std::move(frame));
+        m_serverRequestHandle = {};
+        if (m_frameRequestHandle)
+        {
+          LaMetricManager::Get().RemoveFrame(*m_frameRequestHandle);
+          m_frameRequestHandle.reset();
+        }
       }
+    };
+
+    m_listener = SmartThingsManager::Get().RegisterValueChanged<bool>(Config::c_overtimeActivatorDevice, "switch/switch/value", onSwitchChanged, true);
+    ASSERT(m_listener.IsValid());
+  }
+
+  void OvertimeTracker::UpdateFrame(int remainingTime)
+  {
+    LaMetricManager::Frame frame;
+    if (remainingTime > 0)
+    {
+      const int remainingHours = remainingTime / 3600;
+      const int remainingMinutes = remainingTime / 60 % 60;
+      const int maxTime = 8 * 60 * 60;
+      char textBuffer[64];
+      snprintf(textBuffer, sizeof(textBuffer), "%dh %dm", remainingHours, remainingMinutes);
+      frame.m_text = textBuffer;
+      frame.m_icon = 51055;
+      frame.m_goalData = {.m_start = 0, .m_current = maxTime - remainingTime, .m_end = maxTime};
+    }
+    else
+    {
+      frame.m_text = "OVER";
+      frame.m_icon = 681;
+    }
+
+    if (m_frameRequestHandle)
+    {
+      LaMetricManager::Get().UpdateFrame(*m_frameRequestHandle, std::move(frame));
+    }
+    else
+    {
+      m_frameRequestHandle = LaMetricManager::Get().AddFrame(std::move(frame));
     }
   }
 }
