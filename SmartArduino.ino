@@ -14,7 +14,7 @@
 #include "InstanceStorage.h"
 #include "SmartThingsManager.h"
 #include "LaMetricManager.h"
-#include "RequestsServer.h"
+#include "HttpMessageServer.h"
 #include "OvertimeTracker.h"
 #include "LaMetricAirQualityProvider.h"
 #include "HumidityPlantAlerter.h"
@@ -31,10 +31,10 @@ void setup()
   SA::Utils::InitializeClock();
 
   auto& keyboard = g_instances.Add<SA::SABleKeyboard>("SmartArduino");
-  auto& requestsServer = g_instances.Add<SA::RequestsServer>();
+  auto& httpMessageServer = g_instances.Add<SA::HttpMessageServer>();
   g_instances.Add<SA::SmartThingsManager>();
   g_instances.Add<SA::LaMetricManager>();
-  g_instances.Add<SA::OvertimeTracker>(requestsServer);
+  g_instances.Add<SA::OvertimeTracker>(httpMessageServer);
 
   g_instances.AddDeferred<SA::TVModeDetector>();
   g_instances.AddDeferred<SA::LaMetricRoomTemperatureProvider>();

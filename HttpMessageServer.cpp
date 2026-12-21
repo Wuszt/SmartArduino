@@ -1,4 +1,4 @@
-#include "RequestsServer.h"
+#include "HttpMessageServer.h"
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
 #include <algorithm>
@@ -8,7 +8,7 @@
 
 namespace SA
 {
-  RequestsServer::ListenerHandle& RequestsServer::ListenerHandle::operator=(ListenerHandle&& other)
+  HttpMessageServer::ListenerHandle& HttpMessageServer::ListenerHandle::operator=(ListenerHandle&& other)
   {
     if (this != &other)
     {
@@ -19,7 +19,7 @@ namespace SA
     return *this;
   }
 
-  RequestsServer::ListenerHandle::~ListenerHandle()
+  HttpMessageServer::ListenerHandle::~ListenerHandle()
   {
     if (IsValid())
     {
@@ -27,10 +27,10 @@ namespace SA
     }
   }
 
-  RequestsServer::RequestsServer()
+  HttpMessageServer::HttpMessageServer()
     : m_dispatch(IUpdatable::Bucket::Update, [this]()
       {
-        DispatchRequests();
+        DispatchMessages();
       })
     , m_server(std::make_unique<AsyncWebServer>(80))
   {
@@ -64,7 +64,7 @@ namespace SA
         return;
       }
 
-      if (!request->_tempObject || !QueueRequest(static_cast<const char*>(request->_tempObject)))
+      if (!request->_tempObject || !QueueMessage(static_cast<const char*>(request->_tempObject)))
       {
         request->send(503);
         return;
@@ -77,13 +77,13 @@ namespace SA
     m_server->begin();
   }
 
-  RequestsServer::~RequestsServer()
+  HttpMessageServer::~HttpMessageServer()
   {
     m_server->end();
     ASSERT(m_listeners.empty());
   }
 
-  RequestsServer::ListenerHandle RequestsServer::RegisterListener(String name, std::function<void(const char*)> callback)
+  HttpMessageServer::ListenerHandle HttpMessageServer::RegisterListener(String name, std::function<void(const char*)> callback)
   {
     ASSERT(callback);
     auto listener = std::make_shared<Listener>(*this, std::move(name), std::move(callback));
@@ -96,7 +96,7 @@ namespace SA
     return ListenerHandle(std::move(listener));
   }
 
-  bool RequestsServer::UnregisterListener(ListenerHandle& handle)
+  bool HttpMessageServer::UnregisterListener(ListenerHandle& handle)
   {
     if (!handle.IsValid() || &handle.m_listener->m_server != this)
     {
@@ -117,17 +117,17 @@ namespace SA
     return true;
   }
 
-  bool RequestsServer::QueueRequest(const char* body)
+  bool HttpMessageServer::QueueMessage(const char* body)
   {
-    const std::string_view request(body);
-    const auto separator = request.find(':');
+    const std::string_view message(body);
+    const auto separator = message.find(':');
     if (separator == std::string_view::npos)
     {
       return true;
     }
 
-    const auto name = request.substr(0, separator);
-    PendingRequest pending;
+    const auto name = message.substr(0, separator);
+    PendingMessage pending;
     SCOPE_LOCK(m_mutex);
     for (const auto& listener : m_listeners)
     {
@@ -142,8 +142,8 @@ namespace SA
       return true;
     }
 
-    constexpr size_t c_maxPendingRequests = 16;
-    if (m_pending.size() >= c_maxPendingRequests)
+    constexpr size_t c_maxPendingMessages = 16;
+    if (m_pending.size() >= c_maxPendingMessages)
     {
       return false;
     }
@@ -153,21 +153,21 @@ namespace SA
     return true;
   }
 
-  void RequestsServer::DispatchRequests()
+  void HttpMessageServer::DispatchMessages()
   {
-    std::vector<PendingRequest> pending;
+    std::vector<PendingMessage> pending;
     {
       SCOPE_LOCK(m_mutex);
       pending.swap(m_pending);
     }
 
-    for (const auto& request : pending)
+    for (const auto& message : pending)
     {
-      for (const auto& target : request.m_listeners)
+      for (const auto& target : message.m_listeners)
       {
         if (const auto listener = target.lock())
         {
-          listener->m_callback(request.m_payload.c_str());
+          listener->m_callback(message.m_payload.c_str());
         }
       }
     }

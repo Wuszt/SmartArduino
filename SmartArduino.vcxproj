@@ -52,7 +52,7 @@
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="OvertimeTracker.cpp" />
     <ClCompile Include="Printer3DProvider.cpp" />
-    <ClCompile Include="RequestsServer.cpp" />
+    <ClCompile Include="HttpMessageServer.cpp" />
     <ClCompile Include="SmartThingsEvents.cpp" />
     <ClCompile Include="SmartThingsManager.cpp" />
     <ClCompile Include="SmartThingsStream.cpp" />
@@ -78,7 +78,7 @@
     <ClInclude Include="Logger.h" />
     <ClInclude Include="OvertimeTracker.h" />
     <ClInclude Include="Printer3DProvider.h" />
-    <ClInclude Include="RequestsServer.h" />
+    <ClInclude Include="HttpMessageServer.h" />
     <ClInclude Include="SABleKeyboard.h" />
     <ClInclude Include="SmartThingsEvents.h" />
     <ClInclude Include="SmartThingsManager.h" />

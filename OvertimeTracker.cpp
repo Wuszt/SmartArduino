@@ -4,34 +4,34 @@
 
 namespace SA
 {
-  OvertimeTracker::OvertimeTracker(RequestsServer& server)
+  OvertimeTracker::OvertimeTracker(HttpMessageServer& server)
   {
-    const auto onRequest = [this](const char* payload)
+    const auto onMessage = [this](const char* payload)
     {
       const auto remainingTime = Utils::ParseValue<int>(payload);
       if (!remainingTime)
       {
-        Serial.printf("[%hs] Failed to parse the request.\n", __FUNCTION__);
+        Serial.printf("[%hs] Failed to parse the message.\n", __FUNCTION__);
         return;
       }
 
       UpdateFrame(*remainingTime);
     };
 
-    const auto onSwitchChanged = [this, &server, onRequest](bool active)
+    const auto onSwitchChanged = [this, &server, onMessage](bool active)
     {
-      if (active == m_serverRequestHandle.IsValid())
+      if (active == m_messageListenerHandle.IsValid())
       {
         return;
       }
 
       if (active)
       {
-        m_serverRequestHandle = server.RegisterListener("OvertimeTracker", onRequest);
+        m_messageListenerHandle = server.RegisterListener("OvertimeTracker", onMessage);
       }
       else
       {
-        m_serverRequestHandle = {};
+        m_messageListenerHandle = {};
         if (m_frameRequestHandle)
         {
           LaMetricManager::Get().RemoveFrame(*m_frameRequestHandle);

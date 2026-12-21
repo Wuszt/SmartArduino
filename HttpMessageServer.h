@@ -10,7 +10,7 @@ class AsyncWebServer;
 
 namespace SA
 {
-  class RequestsServer
+  class HttpMessageServer
   {
     struct Listener;
 
@@ -31,7 +31,7 @@ namespace SA
       }
 
     private:
-      friend class RequestsServer;
+      friend class HttpMessageServer;
       explicit ListenerHandle(std::shared_ptr<Listener> listener)
         : m_listener(std::move(listener))
       {
@@ -40,31 +40,31 @@ namespace SA
       std::shared_ptr<Listener> m_listener;
     };
 
-    RequestsServer();
-    ~RequestsServer();
+    HttpMessageServer();
+    ~HttpMessageServer();
     [[nodiscard]] ListenerHandle RegisterListener(String name, std::function<void(const char*)> callback);
     bool UnregisterListener(ListenerHandle& handle);
 
   private:
     struct Listener
     {
-      RequestsServer& m_server;
+      HttpMessageServer& m_server;
       String m_name;
       std::function<void(const char*)> m_callback;
     };
 
-    struct PendingRequest
+    struct PendingMessage
     {
       String m_payload;
       std::vector<std::weak_ptr<Listener>> m_listeners;
     };
 
-    bool QueueRequest(const char* body);
-    void DispatchRequests();
+    bool QueueMessage(const char* body);
+    void DispatchMessages();
 
     Mutex m_mutex;
     std::vector<std::shared_ptr<Listener>> m_listeners;
-    std::vector<PendingRequest> m_pending;
+    std::vector<PendingMessage> m_pending;
     CallbackUpdatable m_dispatch;
     std::unique_ptr<AsyncWebServer> m_server;
   };
